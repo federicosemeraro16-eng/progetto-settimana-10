@@ -3,6 +3,7 @@ import { useParams } from "react-router"
 import { API_KEY, BASE_URL } from "../config/config"
 import { Spinner, Alert, Row, Col } from "react-bootstrap"
 import WeatherCard from "./WeatherCard"
+import Sidebar from "./Sidebar"
 
 const getVariation = (nowValue, nextValue, unit) => {
   const difference = nextValue - nowValue
@@ -56,7 +57,7 @@ const WeatherPage = () => {
         const current = await currentResponse.json()
         const forecast = await forecastResponse.json()
 
-        // 3. Un solo set con tutti e due i dati
+        // 3. Un solo set con tutti i dati
         setWeatherData({ current, forecast, place: geoData[0] })
       } catch (err) {
         if (err.name === "AbortError") return // annullata da noi, non è un errore
@@ -90,7 +91,7 @@ const WeatherPage = () => {
     )
   }
 
-  const { current, forecast } = weatherData
+  const { current, forecast, place } = weatherData
 
   // Valori di adesso
   const temperature = current.main.temp
@@ -106,38 +107,48 @@ const WeatherPage = () => {
   const nextRainChance = forecast.list[1].pop * 100
 
   return (
-    <Row className="g-3 mt-1">
-      <Col md={6}>
-        <WeatherCard
-          icon="💨"
-          title="Vento"
-          value={`${windKmh.toFixed(1)} km/h`}
-          variation={getVariation(windKmh, nextWindKmh, "km/h")}
-        />
+    <Row className="g-4 mt-1">
+      {/* Colonna sinistra: card (e poi il grafico) */}
+      <Col lg={8}>
+        <Row className="g-3">
+          <Col md={6}>
+            <WeatherCard
+              icon="💨"
+              title="Vento"
+              value={`${windKmh.toFixed(1)} km/h`}
+              variation={getVariation(windKmh, nextWindKmh, "km/h")}
+            />
+          </Col>
+          <Col md={6}>
+            <WeatherCard
+              icon="🌧️"
+              title="Probabilità di pioggia"
+              value={`${rainChance.toFixed(1)} %`}
+              variation={getVariation(rainChance, nextRainChance, "%")}
+            />
+          </Col>
+          <Col md={6}>
+            <WeatherCard
+              icon="🌡️"
+              title="Temperatura"
+              value={`${temperature.toFixed(1)} °C`}
+              variation={getVariation(temperature, nextTemperature, "°C")}
+            />
+          </Col>
+          <Col md={6}>
+            <WeatherCard
+              icon="💧"
+              title="Umidità"
+              value={`${humidity.toFixed(1)} %`}
+              variation={getVariation(humidity, nextHumidity, "%")}
+            />
+          </Col>
+        </Row>
       </Col>
-      <Col md={6}>
-        <WeatherCard
-          icon="🌧️"
-          title="Probabilità di pioggia"
-          value={`${rainChance.toFixed(1)} %`}
-          variation={getVariation(rainChance, nextRainChance, "%")}
-        />
-      </Col>
-      <Col md={6}>
-        <WeatherCard
-          icon="🌡️"
-          title="Temperatura"
-          value={`${temperature.toFixed(1)} °C`}
-          variation={getVariation(temperature, nextTemperature, "°C")}
-        />
-      </Col>
-      <Col md={6}>
-        <WeatherCard
-          icon="💧"
-          title="Umidità"
-          value={`${humidity.toFixed(1)} %`}
-          variation={getVariation(humidity, nextHumidity, "%")}
-        />
+
+      {/* Colonna destra: Sidebar */}
+      <Col lg={4}>
+        <Sidebar current={current} place={place} />
       </Col>
     </Row>
   )
