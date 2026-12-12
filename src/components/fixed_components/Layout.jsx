@@ -6,7 +6,7 @@ const Layout = () => {
   return (
     <>
       <Header />
-      <Container fluid>
+      <Container fluid as="main">
         <Outlet />
       </Container>
     </>

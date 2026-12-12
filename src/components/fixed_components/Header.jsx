@@ -21,7 +21,7 @@ const Header = () => {
 
   return (
     <header className="py-3">
-      <Container fluid>
+      <Container fluid className="header-content">
         <Row className="align-items-center">
           <Col xs="auto">
             <h5 className="fw-bold mb-0">{monthAndYear}</h5>
@@ -33,7 +33,7 @@ const Header = () => {
           </Col>
 
           <Col>
-            <Nav variant="pills">
+            <Nav variant="pills" as='nav' aria-label="Città preferite">
               {favoriteCities.map((cityName) => (
                 <Nav.Item key={cityName}>
                   <Nav.Link as={NavLink} to={`/meteo/${cityName}`}>

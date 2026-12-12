@@ -14,3 +14,9 @@ export const getRelativeHours = (unixSeconds) => {
   const word = absHours === 1 ? "ora" : "ore"
   return diffHours < 0 ? `${absHours} ${word} fa` : `tra ${absHours} ${word}`
 }
+
+export const formatShortDate = (unixSeconds, timezoneOffset) => {
+  const date = new Date((unixSeconds + timezoneOffset) * 1000)
+  const day = String(date.getUTCDate()).padStart(2, "0")
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+  return `${day}/${month}`}

@@ -1,15 +1,19 @@
 import SunCard from "./SunCard"
 import { formatLocalTime } from "../utils/time"
+import {
+  Sun, Clouds, CloudRain, CloudDrizzle, CloudLightningRain, Snow, CloudFog,
+  Sunrise, Sunset
+} from "react-bootstrap-icons"
 
 const weatherIcons = {
-  Clear: "☀️",
-  Clouds: "☁️",
-  Rain: "🌧️",
-  Drizzle: "🌦️",
-  Thunderstorm: "⛈️",
-  Snow: "❄️",
+  Clear: Sun,
+  Clouds: Clouds,
+  Rain: CloudRain,
+  Drizzle: CloudDrizzle,
+  Thunderstorm: CloudLightningRain,
+  Snow: Snow,
 }
-const DEFAULT_ICON = "🌫️"
+const DefaultIcon = CloudFog
 
 const countryNames = new Intl.DisplayNames(["it"], { type: "region" })
 
@@ -21,30 +25,30 @@ const Sidebar = ({ current, place }) => {
   const localTime = formatLocalTime(nowSeconds, current.timezone)
 
   const weather = current.weather[0]
-  const bigIcon = weatherIcons[weather.main] ?? DEFAULT_ICON
+  const BigIcon = weatherIcons[weather.main] ?? DefaultIcon
 
   return (
-    <div className="p-4 h-100">
+    <aside className="sidebar p-4 h-100">
+      {/* Città e ora */}
       <div className="d-flex justify-content-between">
         <h2 className="mb-0">{cityName}</h2>
         <span className="fs-4">{localTime}</span>
       </div>
       <p className="fs-4 text-muted">{countryName}</p>
 
-      <div className="d-flex align-items-center justify-content-between my-4">
-        <div>
-          <h2 className="fw-bold mb-0">{Math.round(current.main.temp)} °C</h2>
-          <p className="mb-0">{weather.description}</p>
-        </div>
-        <span style={{ fontSize: "5rem" }}>{bigIcon}</span>
+      {/* Temperatura + descrizione, con l'icona grande dietro */}
+      <div className="sidebar-weather">
+        <BigIcon className="sidebar-big-icon" />
+        <h2 className="fw-bold mb-0">{Math.round(current.main.temp)} °C</h2>
+        <p className="mb-0">{weather.description}</p>
+        <hr />
       </div>
 
-      <hr />
-      <h4 className="my-4">Alba e tramonto</h4>
-
-      <SunCard icon="🌅" title="Alba" timestamp={current.sys.sunrise} timezone={current.timezone} />
-      <SunCard icon="🌇" title="Tramonto" timestamp={current.sys.sunset} timezone={current.timezone} />
-    </div>
+      {/* Alba e tramonto */}
+      <h4 className="sidebar-title">Alba e tramonto</h4>
+      <SunCard icon={<Sunrise size={32} />} title="Alba" timestamp={current.sys.sunrise} timezone={current.timezone} />
+      <SunCard icon={<Sunset size={32} />} title="Tramonto" timestamp={current.sys.sunset} timezone={current.timezone} />
+    </aside>
   )
 }
 

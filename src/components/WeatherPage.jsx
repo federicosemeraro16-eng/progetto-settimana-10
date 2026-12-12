@@ -4,15 +4,29 @@ import { API_KEY, BASE_URL } from "../config/config"
 import { Spinner, Alert, Row, Col } from "react-bootstrap"
 import WeatherCard from "./WeatherCard"
 import Sidebar from "./Sidebar"
+import TemperatureChart from "./TemperatureChart"
+import { formatLocalTime, formatShortDate } from "../utils/time"
+import { Wind, CloudRain, ThermometerHalf, DropletFill } from "react-bootstrap-icons"
 
 const getVariation = (nowValue, nextValue, unit) => {
   const difference = nextValue - nowValue
 
   let arrow = "="
-  if (difference > 0) arrow = "↑"
-  if (difference < 0) arrow = "↓"
+  let arrowClass = "text-primary"   // blu
+  if (difference > 0) {
+    arrow = "↑"
+    arrowClass = "text-success"     // verde
+  }
+  if (difference < 0) {
+    arrow = "↓"
+    arrowClass = "text-danger"      // rosso
+  }
 
-  return `${Math.abs(difference).toFixed(1)} ${unit} ${arrow}`
+  return (
+    <>
+      {Math.abs(difference).toFixed(1)} {unit} <span className={arrowClass}>{arrow}</span>
+    </>
+  )
 }
 
 const WeatherPage = () => {
@@ -106,14 +120,23 @@ const WeatherPage = () => {
   const nextWindKmh = nextForecast.wind.speed * 3.6
   const nextRainChance = forecast.list[1].pop * 100
 
+  const chartData = forecast.list
+    .filter((item, index) => index % 8 === 0)
+    .map((item) => ({
+      date: formatShortDate(item.dt, current.timezone),
+      temp: Math.round(item.main.temp),
+    }))
+
+  const localTime = formatLocalTime(Math.floor(Date.now() / 1000), current.timezone)
+
   return (
-    <Row className="g-4 mt-1">
-      {/* Colonna sinistra: card (e poi il grafico) */}
+    <Row className="g-4 mt-4">
+      {/* Colonna sinistra: card + grafico */}
       <Col lg={8}>
-        <Row className="g-3">
+        <Row as="section" className="g-3" aria-label="Condizioni attuali">
           <Col md={6}>
             <WeatherCard
-              icon="💨"
+              icon={<Wind size={48} />}
               title="Vento"
               value={`${windKmh.toFixed(1)} km/h`}
               variation={getVariation(windKmh, nextWindKmh, "km/h")}
@@ -121,7 +144,7 @@ const WeatherPage = () => {
           </Col>
           <Col md={6}>
             <WeatherCard
-              icon="🌧️"
+              icon={<CloudRain size={48} />}
               title="Probabilità di pioggia"
               value={`${rainChance.toFixed(1)} %`}
               variation={getVariation(rainChance, nextRainChance, "%")}
@@ -129,7 +152,7 @@ const WeatherPage = () => {
           </Col>
           <Col md={6}>
             <WeatherCard
-              icon="🌡️"
+              icon={<ThermometerHalf size={48} />}
               title="Temperatura"
               value={`${temperature.toFixed(1)} °C`}
               variation={getVariation(temperature, nextTemperature, "°C")}
@@ -137,13 +160,21 @@ const WeatherPage = () => {
           </Col>
           <Col md={6}>
             <WeatherCard
-              icon="💧"
+              icon={<DropletFill size={48} />}
               title="Umidità"
               value={`${humidity.toFixed(1)} %`}
               variation={getVariation(humidity, nextHumidity, "%")}
             />
           </Col>
         </Row>
+
+        {/* Grafico: dopo il Row delle card, dentro la colonna sinistra */}
+        <section className="mt-3" aria-label="Temperature dei prossimi giorni">
+          <TemperatureChart
+            data={chartData}
+            title={`Temperature intorno alle ${localTime} nei prossimi giorni`}
+          />
+        </section>
       </Col>
 
       {/* Colonna destra: Sidebar */}
